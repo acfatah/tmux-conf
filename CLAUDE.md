@@ -26,6 +26,8 @@ shellcheck resurrect-fix-last.sh       # lint the repair script
 bash -n resurrect-fix-last.sh          # syntax check the repair script
 shellcheck clipboard-copy.sh           # lint the clipboard script
 shellcheck focus-dim.sh                # lint the focus dim script
+shellcheck .githooks/pre-commit        # lint the secret scan hook
+betterleaks git --redact -v .          # scan the full git history for secrets
 tmux display -p '<format>'             # evaluate a format string in the current pane
 ```
 
@@ -80,6 +82,12 @@ formats in step when changing either one.
   aliases are not available there.
 - **Prefix is `Ctrl-a`** in this config, while `docs/persist-sessions.md`
   is written for the default `Ctrl-b`.
+- **Secret scanning:** `.githooks/pre-commit` runs Betterleaks (v1 CLI:
+  `git --pre-commit --staged`) on the staged diff and fails closed when the
+  binary is missing. It runs only after
+  `git config core.hooksPath .githooks`. Never bypass it with
+  `--no-verify`; fix the finding, or allow-list a false positive in
+  `.betterleaksignore` with a reason.
 
 ## Writing style
 

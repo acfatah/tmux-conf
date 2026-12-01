@@ -43,6 +43,10 @@ tmux.
   another window or app has focus: grey text and status bar, lighter pane
   backgrounds and a faded active border. The window in use stays bright, so
   stray keys such as `Ctrl-a` are less likely to go to the wrong app.
+- **Secret scanning before each commit.** A pre-commit hook runs
+  [Betterleaks](https://github.com/betterleaks/betterleaks) on the staged
+  changes and blocks the commit when it finds a secret. See
+  [Secret scanning](#secret-scanning).
 
 ## Files
 
@@ -52,6 +56,7 @@ tmux.
 | `resurrect-fix-last.sh` | Repairs resurrect's `last` symlink; `~/.tmux/resurrect-fix-last.sh` links here |
 | `clipboard-copy.sh` | Copies stdin to the system clipboard; `~/.tmux/clipboard-copy.sh` links here |
 | `focus-dim.sh` | Dims or undims a session on focus changes; `~/.tmux/focus-dim.sh` links here |
+| `.githooks/pre-commit` | Scans staged changes for secrets with Betterleaks |
 | `docs/persist-sessions.md` | Guide to persisting sessions with resurrect and continuum |
 
 ## Install
@@ -75,6 +80,33 @@ tmux.
 
 3. Start tmux, then press `prefix` + `I` (capital i) to install the plugins.
 
+## Secret scanning
+
+Only needed in a clone you commit from. The hook runs
+`betterleaks git --pre-commit --staged --redact`, so only the staged diff
+is scanned and any secret it finds is masked in the output.
+
+1. Install Betterleaks: download the archive for your platform from its
+   [releases page](https://github.com/betterleaks/betterleaks/releases),
+   check it against `checksums.txt`, and put the `betterleaks` binary on
+   `PATH`, for example in `~/.local/bin`.
+
+2. Point git at the tracked hooks, once per clone:
+
+   ```bash
+   git config core.hooksPath .githooks
+   ```
+
+3. Optionally, scan the whole history once, since the hook only sees new
+   commits:
+
+   ```bash
+   betterleaks git --redact -v .
+   ```
+
+A false positive can be silenced with a `betterleaks:allow` comment on its
+line, or by adding its fingerprint to `.betterleaksignore`.
+
 ## Automatic window names
 
 A window renamed by hand keeps its name, because renaming turns
@@ -97,3 +129,8 @@ tmux set -w automatic-rename on
   them, a copy still lands in tmux's paste buffer.
 - **The prefix is `Ctrl-a` here**, while the guide in `docs/` uses the
   default, `Ctrl-b`.
+- **The secret scan is off in a fresh clone** until you run
+  `git config core.hooksPath .githooks`, because git never enables hooks
+  from a cloned repo on its own.
+- **A missing `betterleaks` binary blocks every commit**, so the scan can't
+  be skipped by accident. `git commit --no-verify` skips it on purpose.
