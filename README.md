@@ -32,6 +32,9 @@ tmux.
 - **Copy to the system clipboard** from vi copy mode (`y`) and from mouse
   selections. `clipboard-copy.sh` picks the tool: `clip.exe` on WSL, then
   `wl-copy`, `xclip` or `xsel` on plain Linux.
+- **Session tree sorted by name.** `prefix` + `w` lists sessions by name
+  instead of creation order. The sort is case-sensitive, so names that
+  start with a capital letter come first.
 - **Terminal tab title** set to `<session>: <current path>`.
 - **Dims unfocused windows.** Each terminal window running tmux fades when
   another window or app has focus: grey text and status bar, lighter pane
