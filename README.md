@@ -33,8 +33,10 @@ tmux.
   selections. `clipboard-copy.sh` picks the tool: `clip.exe` on WSL, then
   `wl-copy`, `xclip` or `xsel` on plain Linux.
 - **Mouse wheel scrolls pane history.** A scroll up in a shell pane enters
-  copy mode, and scrolling back to the bottom leaves it. Other default mouse
-  actions, such as right-click menus and border resizing, stay off.
+  copy mode, and scrolling back to the bottom leaves it. In a full-screen app
+  that does not use the mouse, such as `less`, `man` or `glow -p`, the wheel
+  sends arrow keys and scrolls the app instead. Other default mouse actions,
+  such as right-click menus and border resizing, stay off.
 - **Session tree sorted by name.** `prefix` + `w` lists sessions by name
   instead of creation order. The sort is case-sensitive, so names that
   start with a capital letter come first.
