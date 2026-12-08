@@ -30,10 +30,11 @@ set -u
 
 self="$(readlink -f "$0")"
 
-# Marks match the window list in tmux.conf, plus . for idle and ? for a
-# pane whose agent started before the hooks existed.
+# Marks match the window list in tmux.conf (● needs you, ✗ error,
+# ◐ working, ✓ done), plus ○ for idle and · for a pane whose agent
+# started before the hooks existed. Keep them in step with @agent_mark.
 list() {
-    local red=$'\e[1;31m' green=$'\e[1;32m' dim=$'\e[2m' off=$'\e[0m'
+    local red=$'\e[1;31m' amber=$'\e[33m' green=$'\e[1;32m' dim=$'\e[2m' off=$'\e[0m'
     # A tab is IFS whitespace, so an empty field would collapse into its
     # neighbour and shift every later field. A pane without a state
     # therefore prints "none", and the title, the only other field that
@@ -47,12 +48,12 @@ list() {
             [ -n "$session" ] || session=-
             [ "$cmd" = claude ] || [ -n "$state" ] || continue
             case "$state" in
-            needs) rank=6 mark="${red}!${off}" ;;
-            error) rank=5 mark="${red}x${off}" ;;
-            working) rank=4 mark="~" ;;
-            done) rank=3 mark="${green}+${off}" ;;
-            idle) rank=2 mark="${dim}.${off}" ;;
-            *) rank=1 mark="${dim}?${off}" ;;
+            needs) rank=6 mark="${red}●${off}" ;;
+            error) rank=5 mark="${red}✗${off}" ;;
+            working) rank=4 mark="${amber}◐${off}" ;;
+            done) rank=3 mark="${green}✓${off}" ;;
+            idle) rank=2 mark="${dim}○${off}" ;;
+            *) rank=1 mark="${dim}·${off}" ;;
             esac
             branch="$(git -C "$path" branch --show-current 2>/dev/null)"
             [ -n "$branch" ] || branch=-

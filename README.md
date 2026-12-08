@@ -30,8 +30,9 @@ tmux.
 - **Pane border labels** with the pane's name and git branch, so split panes
   and forked Claude sessions stay distinguishable.
 - **Claude Code agent state in the window list.** `agent-state.sh`, run from
-  Claude Code hooks, marks each window: red `!` when an agent waits for you,
-  red `x` after an API error, `~` while it works, green `+` when it is done.
+  Claude Code hooks, marks each window: red `●` when an agent waits for you,
+  red `✗` after an API error, amber `◐` while it works, green `✓` when it is
+  done.
   See [Agent state](#agent-state).
 - **Agent list.** `prefix` + `A` opens a popup with every Claude agent across
   all sessions, most urgent first, with its branch, session id and task, and
@@ -140,7 +141,7 @@ preview of the pane's screen below the list. Enter jumps to the pane, even in
 another session; `prefix` + `L` goes back. `Ctrl-y` copies
 `claude --resume <session id>` to the clipboard. Esc closes the popup.
 
-The list shows `.` for an idle agent and `?` for one whose state is unknown,
+The list shows `○` for an idle agent and `·` for one whose state is unknown,
 because it started before the hooks were registered. The session id comes
 from the hooks; for agents that have not restarted yet, it is read from
 Claude Code's `~/.claude/sessions/<pid>.json`, which is not a documented
