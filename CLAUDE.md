@@ -14,6 +14,7 @@ repo:
 - `~/.tmux/clipboard-copy.sh` -> `clipboard-copy.sh`
 - `~/.tmux/focus-dim.sh` -> `focus-dim.sh`
 - `~/.tmux/agent-state.sh` -> `agent-state.sh`
+- `~/.tmux/agent-list.sh` -> `agent-list.sh`
 
 So an edit here is live as soon as the config is reloaded. Never `cp` over
 those paths; that replaces the symlink and the repo stops seeing changes.
@@ -28,6 +29,8 @@ bash -n resurrect-fix-last.sh          # syntax check the repair script
 shellcheck clipboard-copy.sh           # lint the clipboard script
 shellcheck focus-dim.sh                # lint the focus dim script
 shellcheck agent-state.sh              # lint the agent state hook script
+shellcheck agent-list.sh               # lint the agent list script
+./agent-list.sh list                   # print the agent list without fzf
 shellcheck .githooks/pre-commit        # lint the secret scan hook
 betterleaks git --redact -v .          # scan the full git history for secrets
 tmux display -p '<format>'             # evaluate a format string in the current pane
@@ -84,6 +87,17 @@ option `@agent_window_state` (the most urgent pane state in the window).
 `@agent_mark` in `tmux.conf` turns that into the mark that
 `window-status-format` and `window-status-current-format` both append. Test
 the script by piping hook JSON into it with `TMUX_PANE` set to a pane id.
+It also stores the Claude session id in the pane option `@agent_session`.
+
+`agent-list.sh` reads those options for the `prefix` + `A` popup and the
+`prefix` + `N` jump. The bindings pass `#{client_name}` through `run-shell`,
+which expands formats, so the jump moves the terminal that pressed the key.
+In fzf, Enter and `Ctrl-y` use `become` and `execute-silent` with `{1}` and
+`{2}` (the hidden pane and session ids), not fzf's printed output: fzf 0.44
+with `--no-sort` can print only the `--with-nth` text. `tmux list-panes -F`
+fields are tab-separated, so an empty field would collapse into the next;
+formats print `none` for an unset option instead. Control characters such as
+`\x1f` do not work as separators there, because tmux prints them as `\037`.
 
 ## Platform assumptions
 
