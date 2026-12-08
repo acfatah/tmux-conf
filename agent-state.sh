@@ -25,6 +25,13 @@
 #      that is not set inherits the window option of the same name, and
 #      that would make an unset pane look like it has a state.
 #   3. tmux.conf reads @agent_window_state in window-status-format.
+#   4. The pane option @agent_session holds the Claude session id, for
+#      agent-list.sh. It is set on SessionStart, which fires again with
+#      the new id after /clear, /resume, compaction or a fork, and on
+#      UserPromptSubmit, so a pane that missed SessionStart catches up
+#      on its next prompt. SessionEnd unsets it. Other events skip it, to
+#      keep the hooks that fire on every tool call to as few tmux calls
+#      as before.
 #
 # Outside tmux ($TMUX_PANE empty) or without jq it does nothing, and it
 # always exits 0, so a hook failure never blocks Claude Code.
@@ -35,13 +42,14 @@ pane="${TMUX_PANE:-}"
 [ -n "$pane" ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 
-# One line: event, tool name, notification type, joined by the ASCII
-# unit separator. Not tabs: a tab counts as whitespace in IFS, so two
-# tabs around an empty tool name collapse into one, and the
+# One line: event, tool name, notification type and session id, joined
+# by the ASCII unit separator. Not tabs: a tab counts as whitespace in
+# IFS, so two tabs around an empty tool name collapse into one, and the
 # notification type would land in $tool.
-IFS=$'\x1f' read -r event tool ntype < <(
+IFS=$'\x1f' read -r event tool ntype session < <(
     jq -r '[.hook_event_name // "", .tool_name // "",
-        .notification_type // ""] | join("\u001f")' 2>/dev/null
+        .notification_type // "", .session_id // ""] | join("\u001f")' \
+        2>/dev/null
 ) || exit 0
 
 case "$event" in
@@ -73,6 +81,13 @@ if [ -n "$state" ]; then
 else
     tmux set -pu -t "$pane" @agent_state 2>/dev/null || exit 0
 fi
+
+case "$event" in
+SessionStart | UserPromptSubmit)
+    [ -n "$session" ] && tmux set -p -t "$pane" @agent_session "$session" 2>/dev/null
+    ;;
+SessionEnd) tmux set -pu -t "$pane" @agent_session 2>/dev/null ;;
+esac
 
 # Roll the panes up into one window state, most urgent first.
 window_state="$(

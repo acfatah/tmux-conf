@@ -33,6 +33,11 @@ tmux.
   Claude Code hooks, marks each window: red `!` when an agent waits for you,
   red `x` after an API error, `~` while it works, green `+` when it is done.
   See [Agent state](#agent-state).
+- **Agent list.** `prefix` + `A` opens a popup with every Claude agent across
+  all sessions, most urgent first, with its branch, session id and task, and
+  a preview of its screen. Enter jumps to it; `Ctrl-y` copies its
+  `claude --resume` command. `prefix` + `N` jumps straight to the next agent
+  that needs you.
 - **Copy to the system clipboard** from vi copy mode (`y`) and from mouse
   selections. `clipboard-copy.sh` picks the tool: `clip.exe` on WSL, then
   `wl-copy`, `xclip` or `xsel` on plain Linux.
@@ -63,6 +68,7 @@ tmux.
 | `clipboard-copy.sh` | Copies stdin to the system clipboard; `~/.tmux/clipboard-copy.sh` links here |
 | `focus-dim.sh` | Dims or undims a session on focus changes; `~/.tmux/focus-dim.sh` links here |
 | `agent-state.sh` | Records Claude Code agent state for the window list; `~/.tmux/agent-state.sh` links here |
+| `agent-list.sh` | Agent list popup and next-agent jump; `~/.tmux/agent-list.sh` links here |
 | `.githooks/pre-commit` | Scans staged changes for secrets with Betterleaks |
 | `docs/persist-sessions.md` | Guide to persisting sessions with resurrect and continuum |
 
@@ -81,6 +87,9 @@ tmux.
   After an upgrade, run `tmux kill-server`, because a server that is still
   running keeps the old version.
 - **git**, to clone this repo and TPM.
+- **jq** for the agent state hook, and **fzf** 0.38 or newer for the agent
+  list popup (it uses `become`). Both are optional; without them those two
+  features do nothing.
 
 ## Install
 
@@ -100,6 +109,7 @@ tmux.
    ln -s ~/personal/tmux-conf/clipboard-copy.sh ~/.tmux/clipboard-copy.sh
    ln -s ~/personal/tmux-conf/focus-dim.sh ~/.tmux/focus-dim.sh
    ln -s ~/personal/tmux-conf/agent-state.sh ~/.tmux/agent-state.sh
+   ln -s ~/personal/tmux-conf/agent-list.sh ~/.tmux/agent-list.sh
    ```
 
 3. Start tmux, then press `prefix` + `I` (capital i) to install the plugins.
@@ -117,6 +127,24 @@ each of these hook events, with no matcher: `SessionStart`, `SessionEnd`,
 
 Claude Code sessions that were already running pick the hooks up only after
 a restart.
+
+### Agent list
+
+| Key | Action |
+| --- | --- |
+| `prefix` + `A` | Popup listing every Claude pane: state mark, `session:window.pane`, git branch, session id (first 8 characters) and task title |
+| `prefix` + `N` | Jump to the next agent that needs you or stopped on an error, wrapping around |
+
+In the popup, type to filter, use the arrow keys to move, and watch the
+preview of the pane's screen below the list. Enter jumps to the pane, even in
+another session; `prefix` + `L` goes back. `Ctrl-y` copies
+`claude --resume <session id>` to the clipboard. Esc closes the popup.
+
+The list shows `.` for an idle agent and `?` for one whose state is unknown,
+because it started before the hooks were registered. The session id comes
+from the hooks; for agents that have not restarted yet, it is read from
+Claude Code's `~/.claude/sessions/<pid>.json`, which is not a documented
+interface. `claude agents` panes have no session, so they show `-`.
 
 ## Secret scanning
 
@@ -158,7 +186,7 @@ tmux set -w automatic-rename on
 ## Gotchas
 
 - **The links depend on the repo path.** If you move the repo, re-create all
-  five symlinks.
+  six symlinks.
 - **Some tools replace symlinks.** `cp` onto `~/.tmux.conf`, or an editor
   that saves by writing a new file, turns the link into a regular file, and
   the repo stops seeing changes.
