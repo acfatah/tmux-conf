@@ -61,6 +61,22 @@ tmux.
 | `.githooks/pre-commit` | Scans staged changes for secrets with Betterleaks |
 | `docs/persist-sessions.md` | Guide to persisting sessions with resurrect and continuum |
 
+## Requirements
+
+- **tmux 3.3 or newer.** Check with `tmux -V`. Older versions fail to load
+  parts of the config:
+
+  | Feature | Added in | Error on older tmux |
+  | --- | --- | --- |
+  | `client-focus-in` and `client-focus-out` hooks | 3.3 | `invalid option: client-focus-out` |
+  | `copy-command` option | 3.2 | `invalid option: copy-command` |
+  | Formats in style options, such as `pane-active-border-style` | 3.2 | `bad style: #{?@unfocused,...` |
+
+  Ubuntu 22.04 ships tmux 3.2a, which is too old; Ubuntu 24.04 ships 3.4.
+  After an upgrade, run `tmux kill-server`, because a server that is still
+  running keeps the old version.
+- **git**, to clone this repo and TPM.
+
 ## Install
 
 1. Clone the repo and install TPM:
