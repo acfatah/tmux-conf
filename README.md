@@ -29,6 +29,10 @@ tmux.
   name.
 - **Pane border labels** with the pane's name and git branch, so split panes
   and forked Claude sessions stay distinguishable.
+- **Claude Code agent state in the window list.** `agent-state.sh`, run from
+  Claude Code hooks, marks each window: red `!` when an agent waits for you,
+  red `x` after an API error, `~` while it works, green `+` when it is done.
+  See [Agent state](#agent-state).
 - **Copy to the system clipboard** from vi copy mode (`y`) and from mouse
   selections. `clipboard-copy.sh` picks the tool: `clip.exe` on WSL, then
   `wl-copy`, `xclip` or `xsel` on plain Linux.
@@ -58,6 +62,7 @@ tmux.
 | `resurrect-fix-last.sh` | Repairs resurrect's `last` symlink; `~/.tmux/resurrect-fix-last.sh` links here |
 | `clipboard-copy.sh` | Copies stdin to the system clipboard; `~/.tmux/clipboard-copy.sh` links here |
 | `focus-dim.sh` | Dims or undims a session on focus changes; `~/.tmux/focus-dim.sh` links here |
+| `agent-state.sh` | Records Claude Code agent state for the window list; `~/.tmux/agent-state.sh` links here |
 | `.githooks/pre-commit` | Scans staged changes for secrets with Betterleaks |
 | `docs/persist-sessions.md` | Guide to persisting sessions with resurrect and continuum |
 
@@ -94,9 +99,24 @@ tmux.
    ln -s ~/personal/tmux-conf/resurrect-fix-last.sh ~/.tmux/resurrect-fix-last.sh
    ln -s ~/personal/tmux-conf/clipboard-copy.sh ~/.tmux/clipboard-copy.sh
    ln -s ~/personal/tmux-conf/focus-dim.sh ~/.tmux/focus-dim.sh
+   ln -s ~/personal/tmux-conf/agent-state.sh ~/.tmux/agent-state.sh
    ```
 
 3. Start tmux, then press `prefix` + `I` (capital i) to install the plugins.
+
+## Agent state
+
+`agent-state.sh` needs `jq`. Register it in `~/.claude/settings.json` under
+each of these hook events, with no matcher: `SessionStart`, `SessionEnd`,
+`UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`,
+`PermissionRequest`, `Notification`, `Stop` and `StopFailure`. Each entry is:
+
+```json
+{ "hooks": [{ "type": "command", "command": "bash ~/.tmux/agent-state.sh", "timeout": 5 }] }
+```
+
+Claude Code sessions that were already running pick the hooks up only after
+a restart.
 
 ## Secret scanning
 
@@ -138,7 +158,7 @@ tmux set -w automatic-rename on
 ## Gotchas
 
 - **The links depend on the repo path.** If you move the repo, re-create all
-  four symlinks.
+  five symlinks.
 - **Some tools replace symlinks.** `cp` onto `~/.tmux.conf`, or an editor
   that saves by writing a new file, turns the link into a regular file, and
   the repo stops seeing changes.

@@ -13,6 +13,7 @@ repo:
 - `~/.tmux/resurrect-fix-last.sh` -> `resurrect-fix-last.sh`
 - `~/.tmux/clipboard-copy.sh` -> `clipboard-copy.sh`
 - `~/.tmux/focus-dim.sh` -> `focus-dim.sh`
+- `~/.tmux/agent-state.sh` -> `agent-state.sh`
 
 So an edit here is live as soon as the config is reloaded. Never `cp` over
 those paths; that replaces the symlink and the repo stops seeing changes.
@@ -26,6 +27,7 @@ shellcheck resurrect-fix-last.sh       # lint the repair script
 bash -n resurrect-fix-last.sh          # syntax check the repair script
 shellcheck clipboard-copy.sh           # lint the clipboard script
 shellcheck focus-dim.sh                # lint the focus dim script
+shellcheck agent-state.sh              # lint the agent state hook script
 shellcheck .githooks/pre-commit        # lint the secret scan hook
 betterleaks git --redact -v .          # scan the full git history for secrets
 tmux display -p '<format>'             # evaluate a format string in the current pane
@@ -73,6 +75,15 @@ leading glyph stripped by `s/^[^ ]+ //`; otherwise show the basename of the
 current directory. The pane border also appends the git branch via
 `#(git -C ...)`, which refreshes every `status-interval`. Keep the two
 formats in step when changing either one.
+
+### Agent state
+
+`agent-state.sh` runs from Claude Code hooks in `~/.claude/settings.json`
+(outside this repo) and sets the pane option `@agent_state` and the window
+option `@agent_window_state` (the most urgent pane state in the window).
+`@agent_mark` in `tmux.conf` turns that into the mark that
+`window-status-format` and `window-status-current-format` both append. Test
+the script by piping hook JSON into it with `TMUX_PANE` set to a pane id.
 
 ## Platform assumptions
 
