@@ -49,8 +49,10 @@ tmux.
   such as right-click menus and border resizing, stay off.
 - **Window list.** `prefix` + `w` opens a popup with every window across all
   sessions, with its agent mark, git branch and name, and a preview of its
-  active pane. Type to filter; Enter jumps to the window. Sessions are sorted
-  by name, and names that start with a capital letter come first.
+  active pane. `◆` marks a window that a terminal is showing, and `◇` the
+  other windows of an attached session. Type to filter; Enter jumps to the
+  window; `Alt-v` toggles the preview. Sessions are sorted by name, and names
+  that start with a capital letter come first.
 - **Session tree sorted by name.** `prefix` + `W` opens tmux's built-in tree,
   which can also tag and kill windows. Sessions, and the windows inside them,
   are sorted by name instead of creation order and window number.
@@ -147,7 +149,8 @@ a restart.
 In the popup, type to filter, use the arrow keys to move, and watch the
 preview of the pane's screen below the list. Enter jumps to the pane, even in
 another session; `prefix` + `L` goes back. `Ctrl-y` copies
-`claude --resume <session id>` to the clipboard. Esc closes the popup.
+`claude --resume <session id>` to the clipboard. `Alt-v` toggles the preview.
+Esc closes the popup.
 
 The list shows `○` for an idle agent and `·` for one whose state is unknown,
 because it started before the hooks were registered. The session id comes

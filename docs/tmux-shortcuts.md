@@ -247,6 +247,7 @@ These work inside the popup that `Ctrl-a` then `A` opens. They come from
 | Any text | Filter the list | custom |
 | `Enter` | Go to the selected agent | custom |
 | `Ctrl-y` | Copy the agent's resume command | custom |
+| `Alt-v` | Toggle the preview | custom |
 | `Escape` | Close the popup | custom |
 
 ## Removed defaults
@@ -281,4 +282,5 @@ These work inside the popup that `Ctrl-a` then `w` opens. They come from
 | --- | --- | --- |
 | Any text | Filter the list | custom |
 | `Enter` | Go to the selected window | custom |
+| `Alt-v` | Toggle the preview | custom |
 | `Escape` | Close the popup | custom |

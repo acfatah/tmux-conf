@@ -122,15 +122,17 @@ pick)
     # last answer and any open question are. $FZF_PREVIEW_LINES stays in
     # single quotes: fzf sets it when it runs the preview.
     # shellcheck disable=SC2016
+    # Alt-v toggles the preview; see window-list.sh for why not Ctrl-v.
     # Ctrl-y copies the resume command for the session id in {2}, and
     # the prompt says whether it worked; typing resets the prompt.
     list | fzf --ansi --no-sort --layout reverse \
         --delimiter $'\t' --with-nth 3 \
-        --header 'type to filter   enter: go to agent   ctrl-y: copy resume command   esc: cancel' \
+        --header 'type to filter   enter: go to agent   ctrl-y: copy resume command   alt-v: toggle preview   esc: cancel' \
         --preview 'tmux capture-pane -ep -t {1} | tail -n "$FZF_PREVIEW_LINES"' \
         --preview-window 'down,60%' \
         --bind "enter:become(tmux switch-client -c $(printf '%q' "$client") -t {1})" \
         --bind "ctrl-y:execute-silent($(printf '%q' "$self") copy {2})+change-prompt(copied > )" \
+        --bind 'alt-v:toggle-preview' \
         --bind 'change:change-prompt(> )'
     exit 0
     ;;
