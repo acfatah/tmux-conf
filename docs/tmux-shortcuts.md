@@ -36,7 +36,8 @@ it again right away without the prefix.
 | Shortcut | Action | Type |
 | --- | --- | --- |
 | `c` | Create a new window | default |
-| `w` | Choose a window from a tree, with sessions sorted by name | custom |
+| `w` | Choose a window from a popup list with a preview (tmux's default is the tree on `W`) | custom |
+| `W` | Choose a window from tmux's built-in tree, sorted by name | custom |
 | `0` to `9` | Select the window with that number | default |
 | `'` | Prompt for a window number to select | default |
 | `n` | Go to the next window | default |
@@ -270,3 +271,14 @@ These work inside the popup that `Ctrl-a` then `A` opens. They come from
   `mode-keys` is `vi`.
 - **Keys inside tmux's own lists**, such as the window tree: they are built into
   tmux and do not appear in `tmux list-keys`.
+
+## Window list popup
+
+These work inside the popup that `Ctrl-a` then `w` opens. They come from
+`window-list.sh`, not from tmux.
+
+| Shortcut | Action | Type |
+| --- | --- | --- |
+| Any text | Filter the list | custom |
+| `Enter` | Go to the selected window | custom |
+| `Escape` | Close the popup | custom |
