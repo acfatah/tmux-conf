@@ -53,6 +53,11 @@ tmux.
   other windows of an attached session. Type to filter; Enter jumps to the
   window; `Alt-v` toggles the preview. Sessions are sorted by name, and names
   that start with a capital letter come first.
+- **Session list.** `prefix` + `s` opens the same popup with one row per
+  session: the most urgent agent mark of its windows, `◆` when it is
+  attached, its number of windows, when it was last attached and its current
+  window. `prefix` + `S` opens tmux's built-in list, which can also tag and
+  kill sessions.
 - **Session tree sorted by name.** `prefix` + `W` opens tmux's built-in tree,
   which can also tag and kill windows. Sessions, and the windows inside them,
   are sorted by name instead of creation order and window number.
@@ -77,7 +82,7 @@ tmux.
 | `scripts/focus-dim.sh` | Dims or undims a session on focus changes |
 | `scripts/agent-state.sh` | Records Claude Code agent state for the window list |
 | `scripts/agent-list.sh` | Agent list popup and next-agent jump |
-| `scripts/window-list.sh` | Window list popup |
+| `scripts/window-list.sh` | Window list and session list popups |
 | `.githooks/pre-commit` | Scans staged changes for secrets with Betterleaks |
 | `docs/persist-sessions.md` | Guide to persisting sessions with resurrect and continuum |
 | `docs/tmux-shortcuts.md` | Every active shortcut, marked as default or custom |
@@ -98,9 +103,9 @@ tmux.
   running keeps the old version.
 - **git**, to clone this repo and TPM.
 - **jq** for the agent state hook, and **fzf** 0.38 or newer for the agent
-  list and window list popups (they use `become`). Both are optional; without
-  them the agent features do nothing, and `prefix` + `w` opens the built-in
-  tree instead.
+  list, window list and session list popups (they use `become`). Both are
+  optional; without them the agent features do nothing, and `prefix` + `w` and
+  `prefix` + `s` open the built-in lists instead.
 
 ## Install
 
