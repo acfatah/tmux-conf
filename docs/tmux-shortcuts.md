@@ -120,6 +120,7 @@ it again right away without the prefix.
 | `C` | Browse and change options | default |
 | `~` | Show tmux messages | default |
 | `r` | Redraw the client | default |
+| `b` | Hide or show the status line | custom |
 | `R` | Reload `~/.tmux.conf` (tmux-sensible) | custom |
 | `Ctrl-a` | Send a literal `Ctrl-a` to the app | custom |
 | `I` | Install plugins (TPM) | custom |
