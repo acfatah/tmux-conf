@@ -72,6 +72,7 @@ tmux.
 | `agent-list.sh` | Agent list popup and next-agent jump; `~/.tmux/agent-list.sh` links here |
 | `.githooks/pre-commit` | Scans staged changes for secrets with Betterleaks |
 | `docs/persist-sessions.md` | Guide to persisting sessions with resurrect and continuum |
+| `docs/tmux-shortcuts.md` | Every active shortcut, marked as default or custom |
 
 ## Requirements
 
