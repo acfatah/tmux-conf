@@ -10,30 +10,24 @@ tmux. There is no build or test suite. The live files are symlinks into this
 repo:
 
 - `~/.tmux.conf` -> `tmux.conf`
-- `~/.tmux/resurrect-fix-last.sh` -> `resurrect-fix-last.sh`
-- `~/.tmux/clipboard-copy.sh` -> `clipboard-copy.sh`
-- `~/.tmux/focus-dim.sh` -> `focus-dim.sh`
-- `~/.tmux/agent-state.sh` -> `agent-state.sh`
-- `~/.tmux/agent-list.sh` -> `agent-list.sh`
-- `~/.tmux/window-list.sh` -> `window-list.sh`
+- `~/.tmux/scripts` -> `scripts/`
 
 So an edit here is live as soon as the config is reloaded. Never `cp` over
 those paths; that replaces the symlink and the repo stops seeing changes.
+
+`~/.tmux/scripts` links the whole directory, so a new script in `scripts/`
+needs no link of its own. Refer to it as `~/.tmux/scripts/<name>.sh` in
+`tmux.conf`.
 
 ## Commands
 
 ```bash
 tmux source-file -n tmux.conf          # parse-only syntax check, applies nothing
 tmux source ~/.tmux.conf               # reload the live config (inside tmux)
-shellcheck resurrect-fix-last.sh       # lint the repair script
-bash -n resurrect-fix-last.sh          # syntax check the repair script
-shellcheck clipboard-copy.sh           # lint the clipboard script
-shellcheck focus-dim.sh                # lint the focus dim script
-shellcheck agent-state.sh              # lint the agent state hook script
-shellcheck agent-list.sh               # lint the agent list script
-./agent-list.sh list                   # print the agent list without fzf
-shellcheck window-list.sh              # lint the window list script
-./window-list.sh list                  # print the window list without fzf
+shellcheck scripts/*.sh                # lint every script
+bash -n scripts/<name>.sh              # syntax check one script
+./scripts/agent-list.sh list           # print the agent list without fzf
+./scripts/window-list.sh list          # print the window list without fzf
 shellcheck .githooks/pre-commit        # lint the secret scan hook
 betterleaks git --redact -v .          # scan the full git history for secrets
 tmux display -p '<format>'             # evaluate a format string in the current pane
@@ -48,8 +42,9 @@ Order in `tmux.conf` matters:
 
 1. **Plugin declarations** (`@plugin`) and plugin options (`@continuum-*`,
    `@resurrect-*`) come first, because TPM reads them when it runs.
-2. **`run-shell '~/.tmux/resurrect-fix-last.sh'`** runs before TPM, so the
-   resurrect `last` symlink is repaired before continuum's auto-restore fires.
+2. **`run-shell '~/.tmux/scripts/resurrect-fix-last.sh'`** runs before TPM, so
+   the resurrect `last` symlink is repaired before continuum's auto-restore
+   fires.
 3. **The `C-a` prefix** must be set before TPM: tmux-sensible reads the prefix
    at load time and binds `prefix a` to last-window.
 4. **Plain options** (pane styles, the clipboard binding, titles, auto naming,

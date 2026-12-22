@@ -240,7 +240,7 @@ receives drags, double-clicks and wheel events itself.
 ## Agent list popup
 
 These work inside the popup that `Ctrl-a` then `A` opens. They come from
-`agent-list.sh`, not from tmux.
+`scripts/agent-list.sh`, not from tmux.
 
 | Shortcut | Action | Type |
 | --- | --- | --- |
@@ -276,7 +276,7 @@ These work inside the popup that `Ctrl-a` then `A` opens. They come from
 ## Window list popup
 
 These work inside the popup that `Ctrl-a` then `w` opens. They come from
-`window-list.sh`, not from tmux.
+`scripts/window-list.sh`, not from tmux.
 
 | Shortcut | Action | Type |
 | --- | --- | --- |
