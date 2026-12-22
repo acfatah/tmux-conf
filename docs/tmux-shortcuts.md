@@ -20,7 +20,8 @@ it again right away without the prefix.
 
 | Shortcut | Action | Type |
 | --- | --- | --- |
-| `s` | Choose a session from a list | default |
+| `s` | Choose a session from a popup list with a preview (tmux's default is the list on `S`) | custom |
+| `S` | Choose a session from tmux's built-in list | custom |
 | `$` | Rename the current session | default |
 | `(` | Switch to the previous session | default |
 | `)` | Switch to the next session | default |
@@ -273,14 +274,14 @@ These work inside the popup that `Ctrl-a` then `A` opens. They come from
 - **Keys inside tmux's own lists**, such as the window tree: they are built into
   tmux and do not appear in `tmux list-keys`.
 
-## Window list popup
+## Window and session list popups
 
-These work inside the popup that `Ctrl-a` then `w` opens. They come from
-`scripts/window-list.sh`, not from tmux.
+These work inside the popups that `Ctrl-a` then `w` or `s` opens. They come
+from `scripts/window-list.sh`, not from tmux.
 
 | Shortcut | Action | Type |
 | --- | --- | --- |
 | Any text | Filter the list | custom |
-| `Enter` | Go to the selected window | custom |
+| `Enter` | Go to the selected window or session | custom |
 | `Alt-v` | Toggle the preview | custom |
 | `Escape` | Close the popup | custom |

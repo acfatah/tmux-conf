@@ -28,6 +28,7 @@ shellcheck scripts/*.sh                # lint every script
 bash -n scripts/<name>.sh              # syntax check one script
 ./scripts/agent-list.sh list           # print the agent list without fzf
 ./scripts/window-list.sh list          # print the window list without fzf
+./scripts/window-list.sh list sessions # print the session list without fzf
 shellcheck .githooks/pre-commit        # lint the secret scan hook
 betterleaks git --redact -v .          # scan the full git history for secrets
 tmux display -p '<format>'             # evaluate a format string in the current pane
@@ -97,13 +98,18 @@ fields are tab-separated, so an empty field would collapse into the next;
 formats print `none` for an unset option instead. Control characters such as
 `\x1f` do not work as separators there, because tmux prints them as `\037`.
 
-### Window list
+### Window and session lists
 
 `window-list.sh` draws the `prefix` + `w` popup in the same style as
 `agent-list.sh`, one row per window; tmux's built-in tree is on `prefix` +
 `W`. Keep its marks in step with `agent-list.sh` and `@agent_mark`. Its hidden
 field is `session_id:window_index`. A session id looks like `$3`, so the
 binding passes it in single quotes to keep the shell from expanding it.
+
+The same script draws the `prefix` + `s` popup, one row per session, when its
+last argument is `sessions`; tmux's built-in list is on `prefix` + `S`. The
+hidden field is then `session_id:`, whose trailing colon targets the session's
+current window.
 
 ## Platform assumptions
 

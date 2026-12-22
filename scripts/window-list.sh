@@ -1,57 +1,70 @@
 #!/usr/bin/env bash
-# List every window across all tmux sessions in a popup and jump to one.
-# Bound in tmux.conf to prefix + w, in the same style as the agent list
-# (agent-list.sh). The built-in tree is still on prefix + W.
+# List every window, or every session, in a popup and jump to one. Bound
+# in tmux.conf to prefix + w (windows) and prefix + s (sessions), in the
+# same style as the agent list (agent-list.sh). The built-in lists are
+# still on prefix + W and prefix + S.
 #
 # Usage:
-#   window-list.sh popup CLIENT CURRENT   open the list in a popup on CLIENT
-#   window-list.sh pick CLIENT CURRENT    run the list (inside the popup)
-#   window-list.sh list                   print the list, for testing
+#   window-list.sh popup CLIENT CURRENT [KIND]
+#                                       open the list in a popup on CLIENT
+#   window-list.sh pick CLIENT CURRENT [KIND]
+#                                       run the list (inside the popup)
+#   window-list.sh list [KIND]          print the list, for testing
+#
+# KIND is windows (the default) or sessions.
 #
 # CLIENT is passed in because run-shell and display-popup commands do not
-# know which terminal pressed the key; see agent-list.sh. CURRENT is the
-# window the key was pressed in, as SESSION_ID:WINDOW_INDEX, and the
-# cursor starts on it.
+# know which terminal pressed the key; see agent-list.sh. CURRENT is
+# where the key was pressed, as SESSION_ID:WINDOW_INDEX for windows or
+# SESSION_ID: for sessions, and the cursor starts on that row.
 #
-# Each line is SESSION_ID:WINDOW_INDEX and the text shown, separated by a
-# tab. The text is the agent mark, the attached mark, session:window, the
-# git branch of the active pane and the window name. The hidden target
-# uses the session id and not the window id, because a window can be
-# linked into several sessions and the jump should land in the one that
-# was picked.
+# Each line is a tmux target in the same form as CURRENT and the text
+# shown, separated by a tab. A window target uses the session id and not
+# the window id, because a window can be linked into several sessions and
+# the jump should land in the one that was picked. A session target ends
+# in a colon, which means the session's current window.
 
 set -u
 
 self="$(readlink -f "$0")"
 
-# Sessions sort by name and windows by number. LC_ALL=C makes the sort
+red=$'\e[1;31m' amber=$'\e[33m' green=$'\e[1;32m' dim=$'\e[2m'
+cyan=$'\e[36m' dimcyan=$'\e[2;36m' off=$'\e[0m'
+
+# Set $mark for the most urgent state in STATES, one state or several
+# separated by spaces. Marks match agent-list.sh and @agent_mark in
+# tmux.conf; keep them in step. Without an agent the mark is blank.
+set_mark() {
+    case "$1" in
+    *needs*) mark="${red}●${off}" ;;
+    *error*) mark="${red}✗${off}" ;;
+    *working*) mark="${amber}◐${off}" ;;
+    *done*) mark="${green}✓${off}" ;;
+    *idle*) mark="${dim}○${off}" ;;
+    *) mark=' ' ;;
+    esac
+}
+
+# Both lists sort sessions by name. LC_ALL=C makes the sort
 # case-sensitive like the tree on prefix + W, so a session whose name
 # starts with a capital letter stays at the top.
 #
-# Marks match agent-list.sh and @agent_mark in tmux.conf; keep them in
-# step. A window without an agent gets a blank mark.
+# A tab is IFS whitespace, so an empty field would collapse into its
+# neighbour. No field that can be empty is printed bare, except the
+# window name, which comes last.
+
+# One row per window: agent mark, attached mark, session:window, the git
+# branch of the active pane, and the window name.
 #
 # The attached mark is ◆ for a window that a terminal shows right now,
 # ◇ for another window of an attached session, and blank when the session
 # is detached. It is a diamond because circles already mean agent state.
-list() {
-    local red=$'\e[1;31m' amber=$'\e[33m' green=$'\e[1;32m' dim=$'\e[2m'
-    local cyan=$'\e[36m' dimcyan=$'\e[2;36m' off=$'\e[0m'
-    # A tab is IFS whitespace, so an empty field would collapse into its
-    # neighbour. An unset state prints "none", and the window name, which
-    # can be empty, comes last.
+list_windows() {
     tmux list-windows -a -F \
         '#{session_name}	#{window_index}	#{session_id}	#{?@agent_window_state,#{@agent_window_state},none}	#{?session_attached,#{?window_active,shown,attached},detached}	#{pane_current_path}	#{window_name}' |
         LC_ALL=C sort -t $'\t' -k1,1 -k2,2n |
         while IFS=$'\t' read -r session index id state attached path name; do
-            case "$state" in
-            needs) mark="${red}●${off}" ;;
-            error) mark="${red}✗${off}" ;;
-            working) mark="${amber}◐${off}" ;;
-            done) mark="${green}✓${off}" ;;
-            idle) mark="${dim}○${off}" ;;
-            *) mark=' ' ;;
-            esac
+            set_mark "$state"
             case "$attached" in
             shown) view="${cyan}◆${off}" ;;
             attached) view="${dimcyan}◇${off}" ;;
@@ -65,38 +78,75 @@ list() {
         done
 }
 
+# One row per session: the most urgent agent mark of its windows, ◆ when
+# it is attached, its name, the number of windows, when it was last
+# attached, and the name of its current window. #{W:...} repeats its
+# text for each window of the session, which collects their states.
+list_sessions() {
+    tmux list-sessions -F \
+        '#{session_name}	#{session_id}	states: #{W:#{@agent_window_state} }	#{?session_attached,attached,detached}	#{session_windows}	#{?session_last_attached,#{t/p:session_last_attached},-}	#{window_name}' |
+        LC_ALL=C sort -t $'\t' -k1,1 |
+        while IFS=$'\t' read -r session id states attached count time name; do
+            set_mark "$states"
+            view=' '
+            [ "$attached" = attached ] && view="${cyan}◆${off}"
+            noun=windows
+            [ "$count" = 1 ] && noun=window
+            printf '%s\t%s %s %-32.32s %3s %-8s %-6s %s\n' \
+                "$id:" "$mark" "$view" \
+                "$session" "$count" "$noun" "$time" "$name"
+        done
+}
+
+# Check KIND and set what differs between the two lists.
+set_kind() {
+    kind="${1:-windows}"
+    case "$kind" in
+    windows) title=' Windows ' noun=window tree=(-Zw -O name) ;;
+    sessions) title=' Sessions ' noun=session tree=(-Zs) ;;
+    *)
+        echo "window-list.sh: unknown list '$kind'" >&2
+        exit 2
+        ;;
+    esac
+}
+
 case "${1:-}" in
 list)
-    list
+    set_kind "${2:-}"
+    "list_$kind"
     ;;
 popup)
     client="${2:?usage: window-list.sh popup CLIENT CURRENT}"
     current="${3:?usage: window-list.sh popup CLIENT CURRENT}"
-    # Without fzf, fall back to the tree, so prefix + w always works.
+    set_kind "${4:-}"
+    # Without fzf, fall back to the built-in list, so the key always works.
     command -v fzf >/dev/null 2>&1 || {
-        tmux choose-tree -Zw -O name -t "$current"
+        tmux choose-tree "${tree[@]}" -t "$current"
         exit 0
     }
-    tmux display-popup -c "$client" -E -w 90% -h 85% -T ' Windows ' \
-        "$(printf '%q pick %q %q' "$self" "$client" "$current")"
+    tmux display-popup -c "$client" -E -w 90% -h 85% -T "$title" \
+        "$(printf '%q pick %q %q %q' "$self" "$client" "$current" "$kind")"
     ;;
 pick)
     client="${2:?usage: window-list.sh pick CLIENT CURRENT}"
     current="${3:?usage: window-list.sh pick CLIENT CURRENT}"
-    lines="$(list)"
+    set_kind "${4:-}"
+    lines="$("list_$kind")"
     position="$(printf '%s\n' "$lines" |
         awk -F '\t' -v cur="$current" '$1 == cur { print NR; exit }')"
     # Enter jumps with become(...), not by parsing fzf's output; see
-    # agent-list.sh for why. The preview shows the window's active pane.
-    # Its $(...) drops the blank rows below a shell prompt, which would
-    # otherwise fill the preview. It stays in single quotes because fzf
-    # runs it and sets $FZF_PREVIEW_LINES.
+    # agent-list.sh for why. The preview shows the active pane of the
+    # window, or of the session's current window. Its $(...) drops the
+    # blank rows below a shell prompt, which would otherwise fill the
+    # preview. It stays in single quotes because fzf runs it and sets
+    # $FZF_PREVIEW_LINES.
     # Alt-v toggles the preview, after the v that does so in choose-tree.
     # Plain v would filter, and Windows Terminal takes Ctrl-v to paste.
     # shellcheck disable=SC2016
     printf '%s\n' "$lines" | fzf --ansi --no-sort --layout reverse \
         --delimiter $'\t' --with-nth 2 \
-        --header 'type to filter   enter: go to window   alt-v: toggle preview   esc: cancel' \
+        --header "type to filter   enter: go to $noun   alt-v: toggle preview   esc: cancel" \
         --preview 'printf "%s\n" "$(tmux capture-pane -ep -t {1})" | tail -n "$FZF_PREVIEW_LINES"' \
         --preview-window 'down,60%' \
         --bind 'alt-v:toggle-preview' \
@@ -105,7 +155,7 @@ pick)
     exit 0
     ;;
 *)
-    echo "usage: window-list.sh popup|pick CLIENT CURRENT | list" >&2
+    echo "usage: window-list.sh popup|pick CLIENT CURRENT [KIND] | list [KIND]" >&2
     exit 2
     ;;
 esac
