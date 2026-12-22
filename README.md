@@ -71,12 +71,13 @@ tmux.
 | File | Purpose |
 | --- | --- |
 | `tmux.conf` | The configuration; `~/.tmux.conf` links here |
-| `resurrect-fix-last.sh` | Repairs resurrect's `last` symlink; `~/.tmux/resurrect-fix-last.sh` links here |
-| `clipboard-copy.sh` | Copies stdin to the system clipboard; `~/.tmux/clipboard-copy.sh` links here |
-| `focus-dim.sh` | Dims or undims a session on focus changes; `~/.tmux/focus-dim.sh` links here |
-| `agent-state.sh` | Records Claude Code agent state for the window list; `~/.tmux/agent-state.sh` links here |
-| `agent-list.sh` | Agent list popup and next-agent jump; `~/.tmux/agent-list.sh` links here |
-| `window-list.sh` | Window list popup; `~/.tmux/window-list.sh` links here |
+| `scripts/` | Scripts that `tmux.conf` and Claude Code hooks run; `~/.tmux/scripts` links here |
+| `scripts/resurrect-fix-last.sh` | Repairs resurrect's `last` symlink |
+| `scripts/clipboard-copy.sh` | Copies stdin to the system clipboard |
+| `scripts/focus-dim.sh` | Dims or undims a session on focus changes |
+| `scripts/agent-state.sh` | Records Claude Code agent state for the window list |
+| `scripts/agent-list.sh` | Agent list popup and next-agent jump |
+| `scripts/window-list.sh` | Window list popup |
 | `.githooks/pre-commit` | Scans staged changes for secrets with Betterleaks |
 | `docs/persist-sessions.md` | Guide to persisting sessions with resurrect and continuum |
 | `docs/tmux-shortcuts.md` | Every active shortcut, marked as default or custom |
@@ -115,15 +116,37 @@ tmux.
    ```bash
    mkdir -p ~/.tmux
    ln -s ~/personal/tmux-conf/tmux.conf ~/.tmux.conf
-   ln -s ~/personal/tmux-conf/resurrect-fix-last.sh ~/.tmux/resurrect-fix-last.sh
-   ln -s ~/personal/tmux-conf/clipboard-copy.sh ~/.tmux/clipboard-copy.sh
-   ln -s ~/personal/tmux-conf/focus-dim.sh ~/.tmux/focus-dim.sh
-   ln -s ~/personal/tmux-conf/agent-state.sh ~/.tmux/agent-state.sh
-   ln -s ~/personal/tmux-conf/agent-list.sh ~/.tmux/agent-list.sh
-   ln -s ~/personal/tmux-conf/window-list.sh ~/.tmux/window-list.sh
+   ln -s ~/personal/tmux-conf/scripts ~/.tmux/scripts
    ```
 
 3. Start tmux, then press `prefix` + `I` (capital i) to install the plugins.
+
+### Upgrading from one link per script
+
+The scripts used to sit in the repo root, each with its own link in
+`~/.tmux`. Those links break when you pull the version with `scripts/`, so
+run this right after pulling:
+
+1. Link the directory, keep the old `agent-state.sh` path working for Claude
+   Code sessions that are already running, and reload:
+
+   ```bash
+   ln -sn ~/personal/tmux-conf/scripts ~/.tmux/scripts
+   ln -sfn scripts/agent-state.sh ~/.tmux/agent-state.sh
+   tmux source ~/.tmux.conf
+   ```
+
+2. In `~/.claude/settings.json`, change `~/.tmux/agent-state.sh` to
+   `~/.tmux/scripts/agent-state.sh` in every hook.
+
+3. Remove the other old links:
+
+   ```bash
+   rm ~/.tmux/{agent-list,clipboard-copy,focus-dim,resurrect-fix-last,window-list}.sh
+   ```
+
+4. Once every Claude Code session has restarted, remove
+   `~/.tmux/agent-state.sh` too.
 
 ## Agent state
 
@@ -133,7 +156,7 @@ each of these hook events, with no matcher: `SessionStart`, `SessionEnd`,
 `PermissionRequest`, `Notification`, `Stop` and `StopFailure`. Each entry is:
 
 ```json
-{ "hooks": [{ "type": "command", "command": "bash ~/.tmux/agent-state.sh", "timeout": 5 }] }
+{ "hooks": [{ "type": "command", "command": "bash ~/.tmux/scripts/agent-state.sh", "timeout": 5 }] }
 ```
 
 Claude Code sessions that were already running pick the hooks up only after
@@ -197,8 +220,8 @@ tmux set -w automatic-rename on
 
 ## Gotchas
 
-- **The links depend on the repo path.** If you move the repo, re-create all
-  seven symlinks.
+- **The links depend on the repo path.** If you move the repo, re-create both
+  symlinks.
 - **Some tools replace symlinks.** `cp` onto `~/.tmux.conf`, or an editor
   that saves by writing a new file, turns the link into a regular file, and
   the repo stops seeing changes.

@@ -97,7 +97,7 @@ copy)
     session="${2:-}"
     # "-" is the placeholder for a pane without a session id.
     case "$session" in "" | -) exit 1 ;; esac
-    printf 'claude --resume %s' "$session" | "$HOME/.tmux/clipboard-copy.sh"
+    printf 'claude --resume %s' "$session" | "${self%/*}/clipboard-copy.sh"
     ;;
 popup)
     client="${2:?usage: agent-list.sh popup CLIENT}"
