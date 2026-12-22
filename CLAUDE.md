@@ -15,6 +15,7 @@ repo:
 - `~/.tmux/focus-dim.sh` -> `focus-dim.sh`
 - `~/.tmux/agent-state.sh` -> `agent-state.sh`
 - `~/.tmux/agent-list.sh` -> `agent-list.sh`
+- `~/.tmux/window-list.sh` -> `window-list.sh`
 
 So an edit here is live as soon as the config is reloaded. Never `cp` over
 those paths; that replaces the symlink and the repo stops seeing changes.
@@ -31,6 +32,8 @@ shellcheck focus-dim.sh                # lint the focus dim script
 shellcheck agent-state.sh              # lint the agent state hook script
 shellcheck agent-list.sh               # lint the agent list script
 ./agent-list.sh list                   # print the agent list without fzf
+shellcheck window-list.sh              # lint the window list script
+./window-list.sh list                  # print the window list without fzf
 shellcheck .githooks/pre-commit        # lint the secret scan hook
 betterleaks git --redact -v .          # scan the full git history for secrets
 tmux display -p '<format>'             # evaluate a format string in the current pane
@@ -98,6 +101,14 @@ with `--no-sort` can print only the `--with-nth` text. `tmux list-panes -F`
 fields are tab-separated, so an empty field would collapse into the next;
 formats print `none` for an unset option instead. Control characters such as
 `\x1f` do not work as separators there, because tmux prints them as `\037`.
+
+### Window list
+
+`window-list.sh` draws the `prefix` + `w` popup in the same style as
+`agent-list.sh`, one row per window; tmux's built-in tree is on `prefix` +
+`W`. Keep its marks in step with `agent-list.sh` and `@agent_mark`. Its hidden
+field is `session_id:window_index`. A session id looks like `$3`, so the
+binding passes it in single quotes to keep the shell from expanding it.
 
 ## Platform assumptions
 

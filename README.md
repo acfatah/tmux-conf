@@ -47,9 +47,15 @@ tmux.
   that does not use the mouse, such as `less`, `man` or `glow -p`, the wheel
   sends arrow keys and scrolls the app instead. Other default mouse actions,
   such as right-click menus and border resizing, stay off.
-- **Session tree sorted by name.** `prefix` + `w` lists sessions by name
-  instead of creation order. The sort is case-sensitive, so names that
-  start with a capital letter come first.
+- **Window list.** `prefix` + `w` opens a popup with every window across all
+  sessions, with its agent mark, git branch and name, and a preview of its
+  active pane. `◆` marks a window that a terminal is showing, and `◇` the
+  other windows of an attached session. Type to filter; Enter jumps to the
+  window; `Alt-v` toggles the preview. Sessions are sorted by name, and names
+  that start with a capital letter come first.
+- **Session tree sorted by name.** `prefix` + `W` opens tmux's built-in tree,
+  which can also tag and kill windows. Sessions, and the windows inside them,
+  are sorted by name instead of creation order and window number.
 - **Terminal tab title** set to `<session>: <current path>`.
 - **Dims unfocused windows.** Each terminal window running tmux fades when
   another window or app has focus: grey text and status bar, lighter pane
@@ -70,6 +76,7 @@ tmux.
 | `focus-dim.sh` | Dims or undims a session on focus changes; `~/.tmux/focus-dim.sh` links here |
 | `agent-state.sh` | Records Claude Code agent state for the window list; `~/.tmux/agent-state.sh` links here |
 | `agent-list.sh` | Agent list popup and next-agent jump; `~/.tmux/agent-list.sh` links here |
+| `window-list.sh` | Window list popup; `~/.tmux/window-list.sh` links here |
 | `.githooks/pre-commit` | Scans staged changes for secrets with Betterleaks |
 | `docs/persist-sessions.md` | Guide to persisting sessions with resurrect and continuum |
 | `docs/tmux-shortcuts.md` | Every active shortcut, marked as default or custom |
@@ -90,8 +97,9 @@ tmux.
   running keeps the old version.
 - **git**, to clone this repo and TPM.
 - **jq** for the agent state hook, and **fzf** 0.38 or newer for the agent
-  list popup (it uses `become`). Both are optional; without them those two
-  features do nothing.
+  list and window list popups (they use `become`). Both are optional; without
+  them the agent features do nothing, and `prefix` + `w` opens the built-in
+  tree instead.
 
 ## Install
 
@@ -112,6 +120,7 @@ tmux.
    ln -s ~/personal/tmux-conf/focus-dim.sh ~/.tmux/focus-dim.sh
    ln -s ~/personal/tmux-conf/agent-state.sh ~/.tmux/agent-state.sh
    ln -s ~/personal/tmux-conf/agent-list.sh ~/.tmux/agent-list.sh
+   ln -s ~/personal/tmux-conf/window-list.sh ~/.tmux/window-list.sh
    ```
 
 3. Start tmux, then press `prefix` + `I` (capital i) to install the plugins.
@@ -140,7 +149,8 @@ a restart.
 In the popup, type to filter, use the arrow keys to move, and watch the
 preview of the pane's screen below the list. Enter jumps to the pane, even in
 another session; `prefix` + `L` goes back. `Ctrl-y` copies
-`claude --resume <session id>` to the clipboard. Esc closes the popup.
+`claude --resume <session id>` to the clipboard. `Alt-v` toggles the preview.
+Esc closes the popup.
 
 The list shows `○` for an idle agent and `·` for one whose state is unknown,
 because it started before the hooks were registered. The session id comes
@@ -188,7 +198,7 @@ tmux set -w automatic-rename on
 ## Gotchas
 
 - **The links depend on the repo path.** If you move the repo, re-create all
-  six symlinks.
+  seven symlinks.
 - **Some tools replace symlinks.** `cp` onto `~/.tmux.conf`, or an editor
   that saves by writing a new file, turns the link into a regular file, and
   the repo stops seeing changes.
