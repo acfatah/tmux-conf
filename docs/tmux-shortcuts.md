@@ -283,5 +283,6 @@ from `scripts/window-list.sh`, not from tmux.
 | --- | --- | --- |
 | Any text | Filter the list | custom |
 | `Enter` | Go to the selected window or session | custom |
+| `Alt-x` | Kill the selected window or session, after a `y/n` prompt | custom |
 | `Alt-v` | Toggle the preview | custom |
 | `Escape` | Close the popup | custom |

@@ -51,16 +51,20 @@ tmux.
   sessions, with its agent mark, git branch and name, and a preview of its
   active pane. `◆` marks a window that a terminal is showing, and `◇` the
   other windows of an attached session. Type to filter; Enter jumps to the
-  window; `Alt-v` toggles the preview. Sessions are sorted by name, and names
-  that start with a capital letter come first.
+  window; `Alt-x` kills it after a `y/n` prompt and keeps the popup open;
+  `Alt-v` toggles the preview. Sessions are sorted by name, and names that
+  start with a capital letter come first.
 - **Session list.** `prefix` + `s` opens the same popup with one row per
   session: the most urgent agent mark of its windows, `◆` when it is
   attached, its number of windows, when it was last attached and its current
-  window. `prefix` + `S` opens tmux's built-in list, which can also tag and
-  kill sessions.
+  window. `Alt-x` kills the session; when it is the one you are in, the
+  terminal moves to the most recently attached other session first. The last
+  session is never killed. `prefix` + `S` opens tmux's built-in list, which
+  can also tag several sessions and kill them at once.
 - **Session tree sorted by name.** `prefix` + `W` opens tmux's built-in tree,
-  which can also tag and kill windows. Sessions, and the windows inside them,
-  are sorted by name instead of creation order and window number.
+  which can also tag several windows and kill them at once. Sessions, and the
+  windows inside them, are sorted by name instead of creation order and window
+  number.
 - **Terminal tab title** set to `<session>: <current path>`.
 - **Dims unfocused windows.** Each terminal window running tmux fades when
   another window or app has focus: grey text and status bar, lighter pane

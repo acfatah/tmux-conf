@@ -111,6 +111,21 @@ last argument is `sessions`; tmux's built-in list is on `prefix` + `S`. The
 hidden field is then `session_id:`, whose trailing colon targets the session's
 current window.
 
+`Alt-x` in either popup runs the `kill` subcommand. Three rules keep it safe:
+
+- **Kill by id.** It resolves the row to a `@window_id` or `$session_id`
+  before asking and kills that id, because a window index can point to another
+  window by the time `y` is pressed.
+- **Switch before kill.** tmux detaches a terminal whose session ends, so the
+  client moves to the most recently attached surviving session first. When no
+  session would survive, it refuses, since the tmux server would exit.
+- **`load` is unbound after its first run.** fzf fires `load` again after each
+  reload, which would move the cursor back to the starting row.
+
+Never test a kill against the live server. If `TMUX_TMPDIR` points to a
+missing directory, tmux silently uses the default socket instead; use a
+separate mount namespace with an empty `/tmp`.
+
 ## Platform assumptions
 
 - **Clipboard:** `copy-command` runs `clipboard-copy.sh`, which tries

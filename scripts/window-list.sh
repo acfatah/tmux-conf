@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# List every window, or every session, in a popup and jump to one. Bound
-# in tmux.conf to prefix + w (windows) and prefix + s (sessions), in the
-# same style as the agent list (agent-list.sh). The built-in lists are
-# still on prefix + W and prefix + S.
+# List every window, or every session, in a popup, and jump to one or
+# kill it. Bound in tmux.conf to prefix + w (windows) and prefix + s
+# (sessions), in the same style as the agent list (agent-list.sh). The
+# built-in lists are still on prefix + W and prefix + S.
 #
 # Usage:
 #   window-list.sh popup CLIENT CURRENT [KIND]
 #                                       open the list in a popup on CLIENT
 #   window-list.sh pick CLIENT CURRENT [KIND]
 #                                       run the list (inside the popup)
+#   window-list.sh kill CLIENT TARGET [KIND]
+#                                       ask, then kill TARGET (Alt-x in pick)
 #   window-list.sh list [KIND]          print the list, for testing
 #
 # KIND is windows (the default) or sessions.
@@ -98,6 +100,49 @@ list_sessions() {
         done
 }
 
+# Read one key from the terminal into $key, waiting at most SECONDS when
+# given. An arrow or Alt key sends several bytes, so the rest is read
+# and dropped; otherwise fzf would get it as filter text.
+read_key() {
+    local rest
+    key=
+    {
+        IFS= read -rsn1 ${1:+-t "$1"} key
+        while IFS= read -rsn1 -t 0.05 rest; do :; done
+    } </dev/tty
+}
+
+# Show MESSAGE until a key is pressed, or for 3 seconds, then end. The
+# list redraws over the screen as soon as the script exits.
+stop_with() {
+    printf '\n%s\n' "$1"
+    read_key 3
+    exit 0
+}
+
+# Print the id and label of the row whose hidden field is TARGET, and the
+# number of sessions it is in, separated by tabs. Prints nothing when it
+# is gone. This compares strings instead of asking tmux to resolve the
+# target, because tmux may fall back to another window or session.
+find_target() {
+    if [ "$kind" = sessions ]; then
+        tmux list-sessions -F '#{session_id}:	#{session_id}	1	#{session_name}'
+    else
+        tmux list-windows -a -F \
+            '#{session_id}:#{window_index}	#{window_id}	#{window_linked_sessions}	#{session_name}:#{window_index}'
+    fi | target="$1" awk -F '\t' '$1 == ENVIRON["target"]' | cut -f 2-
+}
+
+# Print the ids of the sessions that remain once ID is killed, the most
+# recently attached first. A session ends with its last window, so
+# killing a window leaves only the sessions that have another one.
+survivors() {
+    tmux list-windows -a -F \
+        '#{?session_last_attached,#{session_last_attached},0}	#{session_id}	#{window_id}' |
+        awk -F '\t' -v id="$1" '$2 != id && $3 != id && !seen[$2]++' |
+        sort -t $'\t' -k1,1nr | cut -f 2
+}
+
 # Check KIND and set what differs between the two lists.
 set_kind() {
     kind="${1:-windows}"
@@ -143,19 +188,66 @@ pick)
     # $FZF_PREVIEW_LINES.
     # Alt-v toggles the preview, after the v that does so in choose-tree.
     # Plain v would filter, and Windows Terminal takes Ctrl-v to paste.
+    # Alt-x kills the row after a prompt, then reloads the list. load fires
+    # again after each reload, so it is unbound once the cursor is on the
+    # starting row; otherwise every kill would move it back there.
+    # reload-sync keeps the old rows until the new ones are ready, which
+    # keeps the cursor near the killed row.
     # shellcheck disable=SC2016
     printf '%s\n' "$lines" | fzf --ansi --no-sort --layout reverse \
         --delimiter $'\t' --with-nth 2 \
-        --header "type to filter   enter: go to $noun   alt-v: toggle preview   esc: cancel" \
+        --header "type to filter   enter: go to $noun   alt-x: kill $noun   alt-v: toggle preview   esc: cancel" \
         --preview 'printf "%s\n" "$(tmux capture-pane -ep -t {1})" | tail -n "$FZF_PREVIEW_LINES"' \
         --preview-window 'down,60%' \
         --bind 'alt-v:toggle-preview' \
-        --bind "load:pos(${position:-1})" \
+        --bind "load:pos(${position:-1})+unbind(load)" \
+        --bind "alt-x:execute($(printf '%q kill %q {1} %q' "$self" "$client" "$kind"))+reload-sync($(printf '%q list %q' "$self" "$kind"))" \
         --bind "enter:become(tmux switch-client -c $(printf '%q' "$client") -t {1})"
     exit 0
     ;;
+kill)
+    client="${2:?usage: window-list.sh kill CLIENT TARGET}"
+    # fzf passes an empty target when the filter matches nothing.
+    target="${3:-}"
+    set_kind "${4:-}"
+    [ -n "$target" ] || exit 0
+    # Clear first: earlier prompts are still on this screen, below fzf's.
+    printf '\e[H\e[2J'
+    # Ask about, and kill, the tmux id. The row holds a window index,
+    # which can belong to another window by the time y is pressed.
+    IFS=$'\t' read -r id linked name < <(find_target "$target")
+    [ -n "${id:-}" ] || stop_with "This $noun is already gone."
+    note=
+    [ "$linked" -gt 1 ] && note=", linked into $linked sessions"
+    printf 'Kill %s %s%s? (y/n) ' "$noun" "$name" "$note"
+    read_key
+    [ "$key" = y ] || exit 0
+
+    # Check again, so that the terminal is not moved for nothing.
+    if [ "$kind" = sessions ]; then
+        tmux list-sessions -F '#{session_id}'
+    else
+        tmux list-windows -a -F '#{window_id}'
+    fi | grep -Fxq -- "$id" || stop_with "This $noun is already gone."
+
+    # tmux exits with its last session.
+    remaining="$(survivors "$id")"
+    [ -n "$remaining" ] ||
+        stop_with "Not killed: this is the last session, and tmux would exit."
+
+    # A terminal whose session is killed is detached, so first move the
+    # one that pressed the key. Others attached to it do detach.
+    current="$(tmux list-clients -F '#{client_name}	#{session_id}' |
+        client="$client" awk -F '\t' '$1 == ENVIRON["client"] { print $2 }')"
+    if [ -n "$current" ] && ! grep -Fxq -- "$current" <<<"$remaining"; then
+        error="$(tmux switch-client -c "$client" -t "${remaining%%$'\n'*}:" 2>&1)" ||
+            stop_with "Not killed: $error"
+    fi
+    error="$(tmux "kill-$noun" -t "$id" 2>&1)" || stop_with "Not killed: $error"
+    exit 0
+    ;;
 *)
-    echo "usage: window-list.sh popup|pick CLIENT CURRENT [KIND] | list [KIND]" >&2
+    echo "usage: window-list.sh popup|pick CLIENT CURRENT [KIND] | kill CLIENT TARGET [KIND] | list [KIND]" >&2
     exit 2
     ;;
 esac
