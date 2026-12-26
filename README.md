@@ -106,10 +106,10 @@ tmux.
   After an upgrade, run `tmux kill-server`, because a server that is still
   running keeps the old version.
 - **git**, to clone this repo and TPM.
-- **jq** for the agent state hook, and **fzf** 0.38 or newer for the agent
-  list, window list and session list popups (they use `become`). Both are
-  optional; without them the agent features do nothing, and `prefix` + `w` and
-  `prefix` + `s` open the built-in lists instead.
+- **jq** for the agent state hook, and **fzf** 0.41 or newer for the agent
+  list, window list and session list popups (they use the `preview-border`
+  color). Both are optional; without them the agent features do nothing, and
+  `prefix` + `w` and `prefix` + `s` open the built-in lists instead.
 
 ## Install
 

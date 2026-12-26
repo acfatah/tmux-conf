@@ -121,6 +121,7 @@ pick)
     # The preview shows the bottom of the pane's screen, where Claude's
     # last answer and any open question are. $FZF_PREVIEW_LINES stays in
     # single quotes: fzf sets it when it runs the preview.
+    # The preview border matches popup-border-style in tmux.conf.
     # shellcheck disable=SC2016
     # Alt-v toggles the preview; see window-list.sh for why not Ctrl-v.
     # Ctrl-y copies the resume command for the session id in {2}, and
@@ -130,6 +131,7 @@ pick)
         --header 'type to filter   enter: go to agent   ctrl-y: copy resume command   alt-v: toggle preview   esc: cancel' \
         --preview 'tmux capture-pane -ep -t {1} | tail -n "$FZF_PREVIEW_LINES"' \
         --preview-window 'down,60%' \
+        --color 'preview-border:#22d3ee' \
         --bind "enter:become(tmux switch-client -c $(printf '%q' "$client") -t {1})" \
         --bind "ctrl-y:execute-silent($(printf '%q' "$self") copy {2})+change-prompt(copied > )" \
         --bind 'alt-v:toggle-preview' \
