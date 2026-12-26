@@ -193,12 +193,14 @@ pick)
     # starting row; otherwise every kill would move it back there.
     # reload-sync keeps the old rows until the new ones are ready, which
     # keeps the cursor near the killed row.
+    # The preview border matches popup-border-style in tmux.conf.
     # shellcheck disable=SC2016
     printf '%s\n' "$lines" | fzf --ansi --no-sort --layout reverse \
         --delimiter $'\t' --with-nth 2 \
         --header "type to filter   enter: go to $noun   alt-x: kill $noun   alt-v: toggle preview   esc: cancel" \
         --preview 'printf "%s\n" "$(tmux capture-pane -ep -t {1})" | tail -n "$FZF_PREVIEW_LINES"' \
         --preview-window 'down,60%' \
+        --color 'preview-border:#22d3ee' \
         --bind 'alt-v:toggle-preview' \
         --bind "load:pos(${position:-1})+unbind(load)" \
         --bind "alt-x:execute($(printf '%q kill %q {1} %q' "$self" "$client" "$kind"))+reload-sync($(printf '%q list %q' "$self" "$kind"))" \
