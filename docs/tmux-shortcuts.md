@@ -226,6 +226,13 @@ receives drags, double-clicks and wheel events itself.
 | Wheel up | Scroll up: history in a shell, or the app itself when it is full-screen | custom |
 | Wheel down | Scroll down in a full-screen app; does nothing in a shell | custom |
 
+### On the status line
+
+| Shortcut | Action | Type |
+| --- | --- | --- |
+| Left click on a window name | Go to that window | default |
+| Left click on the session name | Open the session list popup, like `Ctrl-a` then `s` | custom |
+
 ### In copy mode
 
 | Shortcut | Action | Type |
@@ -259,7 +266,6 @@ These work inside the popup that `Ctrl-a` then `A` opens. They come from
 | --- | --- |
 | `Ctrl-b` | Acted as the prefix |
 | `Ctrl-b` after the prefix | Sent a literal `Ctrl-b` to the app |
-| Left click on the status line | Selected that window |
 | Wheel on the status line | Went to the previous or next window |
 | Middle click on a pane | Pasted the most recent buffer |
 | Right click on a pane, with or without `Alt` | Opened the pane menu |

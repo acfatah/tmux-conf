@@ -47,6 +47,8 @@ tmux.
   that does not use the mouse, such as `less`, `man` or `glow -p`, the wheel
   sends arrow keys and scrolls the app instead. Other default mouse actions,
   such as right-click menus and border resizing, stay off.
+- **Clickable status line.** A left click on a window name goes to that
+  window, and one on the session name opens the session list.
 - **Window list.** `prefix` + `w` opens a popup with every window across all
   sessions, with its agent mark, git branch and name, and a preview of its
   active pane. `◆` marks a window that a terminal is showing, and `◇` the
