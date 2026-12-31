@@ -11,13 +11,16 @@ repo:
 
 - `~/.tmux.conf` -> `tmux.conf`
 - `~/.tmux/scripts` -> `scripts/`
+- `~/.local/bin/mdv` -> `scripts/mdv.sh`
 
-So an edit here is live as soon as the config is reloaded. Never `cp` over
-those paths; that replaces the symlink and the repo stops seeing changes.
+So an edit to `tmux.conf` is live as soon as the config is reloaded, and an
+edit to a script the next time it runs. Never `cp` over those paths; that
+replaces the symlink and the repo stops seeing changes.
 
 `~/.tmux/scripts` links the whole directory, so a new script in `scripts/`
 needs no link of its own. Refer to it as `~/.tmux/scripts/<name>.sh` in
-`tmux.conf`.
+`tmux.conf`. `mdv.sh` has its own link because it is a command to type, not a
+script that `tmux.conf` runs.
 
 ## Commands
 
@@ -29,6 +32,7 @@ bash -n scripts/<name>.sh              # syntax check one script
 ./scripts/agent-list.sh list           # print the agent list without fzf
 ./scripts/window-list.sh list          # print the window list without fzf
 ./scripts/window-list.sh list sessions # print the session list without fzf
+./scripts/mdv.sh README.md 60          # view markdown wrapped at 60 columns
 shellcheck .githooks/pre-commit        # lint the secret scan hook
 betterleaks git --redact -v .          # scan the full git history for secrets
 tmux display -p '<format>'             # evaluate a format string in the current pane
@@ -125,6 +129,14 @@ current window.
 Never test a kill against the live server. If `TMUX_TMPDIR` points to a
 missing directory, tmux silently uses the default socket instead; use a
 separate mount namespace with an empty `/tmp`.
+
+### Markdown viewer
+
+`mdv.sh` is standalone: nothing in `tmux.conf` calls it. It renders with
+`Bun.markdown.ansi()`, then restyles the headings by matching the exact escape
+codes Bun prints for each level, so recheck the headings after a Bun upgrade.
+The heading style comes from `~/.config/nvim/glow-style.json` in the
+nvim-config repo; without that file, Bun's own headings show.
 
 ## Platform assumptions
 

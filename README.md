@@ -72,6 +72,9 @@ tmux.
   another window or app has focus: grey text and status bar, lighter pane
   backgrounds and a faded active border. The window in use stays bright, so
   stray keys such as `Ctrl-a` are less likely to go to the wrong app.
+- **Markdown viewer.** `mdv <file>` shows a markdown file in the terminal,
+  with wrapped list lines aligned under the item's text. See
+  [Markdown viewer](#markdown-viewer).
 - **Secret scanning before each commit.** A pre-commit hook runs
   [Betterleaks](https://github.com/betterleaks/betterleaks) on the staged
   changes and blocks the commit when it finds a secret. See
@@ -89,6 +92,7 @@ tmux.
 | `scripts/agent-state.sh` | Records Claude Code agent state for the window list |
 | `scripts/agent-list.sh` | Agent list popup and next-agent jump |
 | `scripts/window-list.sh` | Window list and session list popups |
+| `scripts/mdv.sh` | Markdown viewer; `~/.local/bin/mdv` links here |
 | `.githooks/pre-commit` | Scans staged changes for secrets with Betterleaks |
 | `docs/persist-sessions.md` | Guide to persisting sessions with resurrect and continuum |
 | `docs/tmux-shortcuts.md` | Every active shortcut, marked as default or custom |
@@ -112,6 +116,8 @@ tmux.
   list, window list and session list popups (they use the `preview-border`
   color). Both are optional; without them the agent features do nothing, and
   `prefix` + `w` and `prefix` + `s` open the built-in lists instead.
+- **Bun** for the `mdv` markdown viewer only; tested with 1.5.0. tmux itself
+  does not need it.
 
 ## Install
 
@@ -130,7 +136,15 @@ tmux.
    ln -s ~/personal/tmux-conf/scripts ~/.tmux/scripts
    ```
 
-3. Start tmux, then press `prefix` + `I` (capital i) to install the plugins.
+3. Optionally, link the markdown viewer as a command. `~/.local/bin` must be
+   on `PATH`.
+
+   ```bash
+   mkdir -p ~/.local/bin
+   ln -s ~/personal/tmux-conf/scripts/mdv.sh ~/.local/bin/mdv
+   ```
+
+4. Start tmux, then press `prefix` + `I` (capital i) to install the plugins.
 
 ### Upgrading from one link per script
 
@@ -192,6 +206,21 @@ from the hooks; for agents that have not restarted yet, it is read from
 Claude Code's `~/.claude/sessions/<pid>.json`, which is not a documented
 interface. `claude agents` panes have no session, so they show `-`.
 
+## Markdown viewer
+
+```bash
+mdv README.md       # as wide as the terminal, up to 80 columns
+mdv README.md 60    # wrap at 60 columns
+```
+
+`mdv` renders with Bun's built-in `Bun.markdown.ansi()` and opens the result
+in `less`, so `/word` searches and `q` quits. It works outside tmux too.
+
+Headings take their colors, prefixes and rules from
+`~/.config/nvim/glow-style.json`, which belongs to
+[nvim-config](https://github.com/acfatah/nvim-config). Without that file,
+they keep Bun's own look.
+
 ## Secret scanning
 
 Only needed in a clone you commit from. The hook runs
@@ -231,8 +260,8 @@ tmux set -w automatic-rename on
 
 ## Gotchas
 
-- **The links depend on the repo path.** If you move the repo, re-create both
-  symlinks.
+- **The links depend on the repo path.** If you move the repo, re-create
+  every symlink: `~/.tmux.conf`, `~/.tmux/scripts` and `~/.local/bin/mdv`.
 - **Some tools replace symlinks.** `cp` onto `~/.tmux.conf`, or an editor
   that saves by writing a new file, turns the link into a regular file, and
   the repo stops seeing changes.
