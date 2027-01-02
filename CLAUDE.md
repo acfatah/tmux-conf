@@ -41,7 +41,7 @@ bash -n scripts/<name>.sh              # syntax check one script
 ./scripts/window-list.sh list sessions # print the session list without fzf
 ./scripts/mdv.sh README.md 60          # view markdown wrapped at 60 columns
 shellcheck .githooks/pre-commit        # lint the secret scan hook
-betterleaks git --redact -v .          # scan the full git history for secrets
+betterleaks git --redact .             # scan the full git history for secrets
 tmux display -p '<format>'             # evaluate a format string in the current pane
 ```
 
@@ -153,10 +153,11 @@ nvim-config repo; without that file, Bun's own headings show.
   aliases are not available there.
 - **Prefix is `Ctrl-a`** in this config, while `docs/persist-sessions.md`
   is written for the default `Ctrl-b`.
-- **Secret scanning:** `.githooks/pre-commit` runs Betterleaks (v1 CLI:
-  `git --pre-commit --staged`) on the staged diff and fails closed when the
-  binary is missing. It runs only after
-  `git config core.hooksPath .githooks`. Never bypass it with
+- **Secret scanning:** `.githooks/pre-commit` pipes the staged diff into
+  Betterleaks (v2 CLI: `betterleaks stdin --git-diff --redact`) and fails
+  closed when the binary is missing or is v1. It runs only after
+  `git config core.hooksPath .githooks`. Never add `-v` to a scan: in v2 it
+  sends found secrets to their provider's API. Never bypass the hook with
   `--no-verify`; fix the finding, or allow-list a false positive in
   `.betterleaksignore` with a reason.
 
