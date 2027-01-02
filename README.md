@@ -205,23 +205,26 @@ they keep Bun's own look.
 
 ## Secret scanning
 
-Only needed in a clone you commit from. The hook runs
-`betterleaks git --pre-commit --staged --redact`, so only the staged diff
-is scanned and any secret it finds is masked in the output.
+Only needed in a clone you commit from. The hook pipes the staged diff into
+`betterleaks stdin --git-diff --redact`, so only staged changes are scanned
+and any secret it finds is masked in the output.
 
-[SETUP.md](SETUP.md#step-7-secret-scan) installs Betterleaks and turns the
-hook on. Use Betterleaks 1.x: version 2 removed the `--pre-commit` flag, so
-the hook would block every commit.
+It needs Betterleaks 2.x.
+[SETUP.md](SETUP.md#step-7-secret-scan) installs it and turns the hook on.
 
 Optionally, scan the whole history once, since the hook only sees new
 commits:
 
 ```bash
-betterleaks git --redact -v .
+betterleaks git --redact .
 ```
 
+Leave `-v` out of a scan. In version 2 it means "validate", and sends each
+secret it finds to the provider's API. The hook never contacts a provider.
+
 A false positive can be silenced with a `betterleaks:allow` comment on its
-line, or by adding its fingerprint to `.betterleaksignore`.
+line, or by running `betterleaks fingerprint` and adding its output to
+`.betterleaksignore`. Fingerprints from version 1 do not work.
 
 ## Automatic window names
 
@@ -248,5 +251,6 @@ tmux set -w automatic-rename on
 - **The secret scan is off in a fresh clone** until you run
   `git config core.hooksPath .githooks`, because git never enables hooks
   from a cloned repo on its own.
-- **A missing `betterleaks` binary blocks every commit**, so the scan can't
-  be skipped by accident. `git commit --no-verify` skips it on purpose.
+- **A missing `betterleaks` binary, or version 1, blocks every commit**, so
+  the scan can't be skipped by accident. `git commit --no-verify` skips it
+  on purpose.

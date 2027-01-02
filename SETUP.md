@@ -55,7 +55,7 @@ on a fresh machine. Expect a surprise or two, and use
 | curl, unzip | Required | Downloading Betterleaks; installing Bun |
 | less | Required | Pager that `mdv` shows its output in |
 | Bun | Required | Renders markdown for `mdv`; tested with 1.5.0 |
-| Betterleaks 1.x | Required | Secret scan before each commit; 2.x does not work |
+| Betterleaks 2.x | Required | Secret scan before each commit; 1.x does not work |
 | Clipboard tool | Optional | Copying to the system clipboard on plain Linux; WSL has `clip.exe` |
 | ShellCheck | Optional | Linting the scripts when you change them |
 | glow style file | Optional | Heading colors in `mdv`, from [nvim-config](https://github.com/acfatah/nvim-config) |
@@ -306,22 +306,23 @@ not help, and ask first.
 
 ## Step 7: Secret scan
 
-Check. It needs version 1.x and `.githooks`:
+Check. It needs version 2.x and `.githooks`:
 
 ```bash
 betterleaks version
 git config core.hooksPath
 ```
 
-**Betterleaks.** Install 1.10.1, not the latest release. Version 2 removed
-the `--pre-commit` flag that the [hook](.githooks/pre-commit) uses, so every
-commit would fail. If 2.x is already installed, ask before replacing it.
+**Betterleaks.** Install 2.0.3, the release this [hook](.githooks/pre-commit)
+was tested with. Skip the download if 2.x is already installed. If 1.x is
+installed, ask before replacing it: version 2 removed the `--pre-commit`
+flag, so hooks written for 1.x in other repos would block every commit.
 
 Ask, then download and verify. Nothing is installed unless the checksum
 matches:
 
 ```bash
-V=1.10.1
+V=2.0.3
 case "$(uname -m)" in
 x86_64) A=x64 ;;
 aarch64) A=arm64 ;;
@@ -405,7 +406,7 @@ mdv README.md 60 | head -n 5   # the README's heading, in color
 ```
 
 **4. Secret scan.** With nothing staged, the hook scans nothing and exits 0.
-An `unknown flag` error means the wrong Betterleaks version:
+A `this hook needs Betterleaks v2` error means 1.x is installed:
 
 ```bash
 .githooks/pre-commit; echo "exit $?"
@@ -472,5 +473,5 @@ Known causes:
 | `prefix` keys do nothing | The prefix is `Ctrl-a`, not `Ctrl-b`. |
 | `_` or `?` instead of marks and borders | The locale is not UTF-8. `locale charmap` should print `UTF-8`. |
 | `mdv` or `betterleaks` not found | `~/.local/bin` is not on `PATH` in this shell. Try `bash -lc 'command -v mdv'`. |
-| `unknown flag: --pre-commit` | Betterleaks 2.x is installed. Install 1.10.1 from step 7. |
+| `this hook needs Betterleaks v2` | Betterleaks 1.x comes first on `PATH`. Repeat step 7, then check `command -v betterleaks`. |
 | Copy does not reach Windows | Run `~/.tmux/scripts/clipboard-copy.sh <<<test`. If it fails, check that WSL interop can start `clip.exe`. |
