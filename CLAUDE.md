@@ -22,6 +22,13 @@ needs no link of its own. Refer to it as `~/.tmux/scripts/<name>.sh` in
 `tmux.conf`. `mdv.sh` has its own link because it is a command to type, not a
 script that `tmux.conf` runs.
 
+## Setting up a machine
+
+When the user says "set up this machine", or asks to install this config,
+read [SETUP.md](SETUP.md) and follow it step by step. When a setup
+requirement changes, such as a new tool, link or hook event, update SETUP.md
+in the same change.
+
 ## Commands
 
 ```bash
