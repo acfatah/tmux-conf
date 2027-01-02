@@ -94,6 +94,7 @@ tmux.
 | `scripts/window-list.sh` | Window list and session list popups |
 | `scripts/mdv.sh` | Markdown viewer; `~/.local/bin/mdv` links here |
 | `.githooks/pre-commit` | Scans staged changes for secrets with Betterleaks |
+| `SETUP.md` | Runbook for setting up a new machine with Claude Code |
 | `docs/persist-sessions.md` | Guide to persisting sessions with resurrect and continuum |
 | `docs/tmux-shortcuts.md` | Every active shortcut, marked as default or custom |
 
@@ -121,30 +122,17 @@ tmux.
 
 ## Install
 
-1. Clone the repo and install TPM:
+Clone the repo and start Claude Code inside it:
 
-   ```bash
-   git clone https://github.com/acfatah/tmux-conf.git ~/personal/tmux-conf
-   git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-   ```
+```bash
+git clone https://github.com/acfatah/tmux-conf.git ~/personal/tmux-conf
+cd ~/personal/tmux-conf
+claude
+```
 
-2. Link the files into place. Back up any existing `~/.tmux.conf` first.
-
-   ```bash
-   mkdir -p ~/.tmux
-   ln -s ~/personal/tmux-conf/tmux.conf ~/.tmux.conf
-   ln -s ~/personal/tmux-conf/scripts ~/.tmux/scripts
-   ```
-
-3. Optionally, link the markdown viewer as a command. `~/.local/bin` must be
-   on `PATH`.
-
-   ```bash
-   mkdir -p ~/.local/bin
-   ln -s ~/personal/tmux-conf/scripts/mdv.sh ~/.local/bin/mdv
-   ```
-
-4. Start tmux, then press `prefix` + `I` (capital i) to install the plugins.
+Then say "set up this machine". Claude follows [SETUP.md](SETUP.md), and asks
+before it installs or changes anything. To set up by hand, run the commands
+in that file yourself.
 
 ### Upgrading from one link per script
 
@@ -175,14 +163,8 @@ run this right after pulling:
 
 ## Agent state
 
-`agent-state.sh` needs `jq`. Register it in `~/.claude/settings.json` under
-each of these hook events, with no matcher: `SessionStart`, `SessionEnd`,
-`UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`,
-`PermissionRequest`, `Notification`, `Stop` and `StopFailure`. Each entry is:
-
-```json
-{ "hooks": [{ "type": "command", "command": "bash ~/.tmux/scripts/agent-state.sh", "timeout": 5 }] }
-```
+`agent-state.sh` needs `jq`, and hooks in `~/.claude/settings.json` that run
+it. [SETUP.md](SETUP.md#step-5-claude-code-hooks) registers them.
 
 Claude Code sessions that were already running pick the hooks up only after
 a restart.
@@ -227,23 +209,16 @@ Only needed in a clone you commit from. The hook runs
 `betterleaks git --pre-commit --staged --redact`, so only the staged diff
 is scanned and any secret it finds is masked in the output.
 
-1. Install Betterleaks: download the archive for your platform from its
-   [releases page](https://github.com/betterleaks/betterleaks/releases),
-   check it against `checksums.txt`, and put the `betterleaks` binary on
-   `PATH`, for example in `~/.local/bin`.
+[SETUP.md](SETUP.md#step-7-secret-scan) installs Betterleaks and turns the
+hook on. Use Betterleaks 1.x: version 2 removed the `--pre-commit` flag, so
+the hook would block every commit.
 
-2. Point git at the tracked hooks, once per clone:
+Optionally, scan the whole history once, since the hook only sees new
+commits:
 
-   ```bash
-   git config core.hooksPath .githooks
-   ```
-
-3. Optionally, scan the whole history once, since the hook only sees new
-   commits:
-
-   ```bash
-   betterleaks git --redact -v .
-   ```
+```bash
+betterleaks git --redact -v .
+```
 
 A false positive can be silenced with a `betterleaks:allow` comment on its
 line, or by adding its fingerprint to `.betterleaksignore`.
